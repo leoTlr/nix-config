@@ -45,8 +45,6 @@ in
         };
       };
 
-      resourceControl.enable = lib.mkDefault true;
-
       sshd = {
         enable = lib.mkDefault true;
         authorizedKeys.${userConfig.userName} = lib.mkDefault [ cfg.sshKey ];

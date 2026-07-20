@@ -63,6 +63,8 @@ in
         keymap = lib.mkDefault userConfig.localization.keymap;
       };
 
+      resourceControl.enable = lib.mkDefault true;
+
     };
 
     environment = {

@@ -44,12 +44,19 @@ in
 
         hostcritical = {
           description = "stuff that always has prio";
-          sliceConfig = hostcriticalSliceConfig;          
+          sliceConfig = hostcriticalSliceConfig;
         };
 
         # root shells
         "user-0".sliceConfig = hostcriticalSliceConfig;
-        
+
+        # adm user shells
+        "user-1000".sliceConfig = {
+          ManagedOOMMemoryPressure = "kill";
+          IOWeight = 200;
+          CPUWeight = 200;
+        };
+
         workload = {
           description = "slice for the apps that this host shall provide";
           sliceConfig = {
@@ -74,7 +81,7 @@ in
             CPUWeight = 10;
           };
         };
-         
+
       };
 
       services = {
@@ -83,7 +90,7 @@ in
         systemd-journald.serviceConfig.Slice = "hostcritical.slice";
         nix-daemon.serviceConfig.Slice = "lowprio.slice";
       };
-      
+
     };
 
   };
