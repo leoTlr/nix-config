@@ -119,6 +119,16 @@
     after = [ "mnt-relaxo-media.mount" ];
   };
 
+  hardware.graphics = {
+    enable = true;
+    # jellyfin vaapi
+    extraPackages = with pkgs; [
+      intel-media-driver
+      vpl-gpu-rt
+    ];
+  };
+
+
   environment.systemPackages = with pkgs; [
     wireguard-tools
   ];
