@@ -21,10 +21,10 @@ in
     services.fail2ban.enable = lib.mkDefault true;
 
     sops = {
-       defaultSopsFile = lib.mkDefault (cfglib.paths.hostSecretsFile hostConfig);
-       gnupg = {
+      defaultSopsFile = lib.mkDefault (cfglib.paths.hostSecretsFile hostConfig);
+      gnupg = {
         home = lib.mkDefault "/root/.gnupg";
-        sshKeyPaths = lib.mkDefault [];
+        sshKeyPaths = [];
       };
     };
 
