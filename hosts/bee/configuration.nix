@@ -18,36 +18,6 @@
     routes = [{ Gateway = "192.168.1.1"; }];
   };
 
-  # wireguard point-to-site homelab access
-  # h0=point bee=site
-  networking.firewall.allowedUDPPorts = [ 51820 ];
-  systemd.network.networks."50-homelab" = {
-    enable = true;
-    matchConfig.Name = "homelab";
-    address = [ "10.10.10.1/24" ];
-    networkConfig = {
-      IPv4Forwarding = true;
-      IPMasquerade = "ipv4";
-    };
-  };
-  systemd.network.netdevs."50-homelab" = {
-    netdevConfig = {
-      Kind = "wireguard";
-      Name = "homelab";
-    };
-    wireguardConfig = {
-      PrivateKeyFile = config.sops.secrets."wireguard/bee_priv".path;
-      ListenPort = 51820;
-    };
-    wireguardPeers = [{
-      PublicKey = "sZu4Mpdisaj7KiYV11IgCuj24xpn59RenpWNt0LCyxc=";
-      PresharedKeyFile = config.sops.secrets."wireguard/psk".path;
-      AllowedIPs = [ "10.10.10.2/32" ];
-      Endpoint = "h0.home.arpa:51820";
-      PersistentKeepalive = 20;
-    }];
-  };
-
   # dns server
   networking.nameservers = [ "127.0.0.1" ];
   services.resolved.enable = false;
