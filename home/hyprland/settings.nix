@@ -45,7 +45,7 @@ in
   ;
 
   workspace = [
-    "special:scratchpad, gapsout:200, gapsin:100, shadow:true, border:false, on-created-empty: ${lib.getExe pkgs.kitty}"
+    "special:scratchpad, gapsout:100, gapsin:5, shadow:true, border:false, on-created-empty: ${lib.getExe pkgs.kitty}"
     "special:top, gapsout:80, gapsin:40, shadow:true, border:false, on-created-empty: ${lib.getExe pkgs.kitty} ${lib.getExe pkgs.btop}"
     "special:bluetooth, gapsout:300, gapsin:150, shadow:true, border:false, on-created-empty: ${lib.getExe pkgs.kitty} ${lib.getExe pkgs.bluetui}"
     "special:sound, gapsout:400, gapsin:200, shadow:true, border:false, on-created-empty: ${lib.getExe pkgs.pavucontrol}"
