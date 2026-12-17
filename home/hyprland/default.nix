@@ -77,6 +77,13 @@ in
 
   config = lib.mkIf cfg.enable {
 
+    assertions = [
+      {
+        assertion = lib.versionAtLeast pkgs.hyprland.version "0.55.0";
+        message = "Hyprland 0.55.0 or newer is required bc only lua config is supported by the module";
+      }
+    ];
+
     home.packages = lib.optionals cfg.debugMode [ hyprLogs ];
 
     systemd.user.services.hyprWorkspacePinner = {
@@ -94,11 +101,13 @@ in
       xwayland.enable = true;
       systemd.enable = true; # hyprland-session.target
 
+      configType = "lua";
       settings = hyprlandSettings;
-      configType =
-        lib.mkIf (lib.versionAtLeast pkgs.hyprland.version "0.55.0")
-        "hyprlang"
-      ;
+      extraLuaFiles."keybindings.lua" = {
+        content = import ./keybindings.nix { inherit config lib pkgs; };
+        autoLoad = true;
+      };
+
     };
 
     services.hypridle = {

@@ -58,7 +58,7 @@ in
 
       };
 
-      cursor = {
+      cursor = lib.mkIf pkgs.stdenv.isLinux {
         package = pkgs.capitaine-cursors-themed;
         name = "Capitaine Cursors (Gruvbox)";
         size = 32;
@@ -77,7 +77,7 @@ in
     home.packages = config.stylix.fonts.packages;
 
     # default gruvbox color for this just doesnt work for me
-    wayland.windowManager.hyprland.settings.general."col.active_border" =
+    wayland.windowManager.hyprland.settings.config.general."col.active_border" =
       lib.mkIf (cfg.theme == "gruvbox-dark-medium")
       (lib.mkForce "rgb(${config.lib.stylix.colors.base04})");
 

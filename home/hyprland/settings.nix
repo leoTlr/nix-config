@@ -7,88 +7,168 @@ let
     name = "wallpaper_fhd";
   };
 
-  keybindings = import ./keybindings.nix { inherit config lib pkgs; };
-in
-{
-  exec-once = [
-    "systemctl --user import-environment DISPLAY WAYLAND_DISPLAY XDG_CURRENT_DESKTOP"
-    "systemctl --user start hyprland-session.target"
-    "${pkgs.swaybg}/bin/swaybg --image ${wallpaper}"
-    "${pkgs.waybar}/bin/waybar"
-    "${pkgs.networkmanagerapplet}/bin/nm-applet --indicator"
-    "[workspace 2 silent] ${lib.getExe pkgs.firefox}"
-  ];
-
-  debug = {
-    disable_logs = !cfg.debugMode;
-    enable_stdout_logs = false;
-  };
-
-  # dont define directive if empty to let hyprland decide what to do in this case
-  monitor = lib.mkIf
-    ((builtins.length cfg.monitors) > 0)
-    cfg.monitors;
-
-  input = {
-    kb_layout = cfg.keyMap.layout;
-    kb_variant = lib.mkIf (cfg.keyMap.variant != null) cfg.keyMap.variant;
-    repeat_delay = 200;
-    repeat_rate = 60;
-    touchpad.scroll_factor = 2.0;
-  };
-
-  # workaround for https://github.com/hyprwm/Hyprland/discussions/12788
-  # can also be set per monitor, see https://wiki.hypr.land/Configuring/Monitors/#extra-args
-  render.cm_sdr_eotf = lib.mkIf
-    (lib.versionAtLeast pkgs.hyprland.version "0.53.0")
-    2
-  ;
-
-  workspace = [
-    "special:scratchpad, gapsout:100, gapsin:5, shadow:true, border:false, on-created-empty: ${lib.getExe pkgs.kitty}"
-    "special:top, gapsout:80, gapsin:40, shadow:true, border:false, on-created-empty: ${lib.getExe pkgs.kitty} ${lib.getExe pkgs.btop}"
-    "special:bluetooth, gapsout:300, gapsin:150, shadow:true, border:false, on-created-empty: ${lib.getExe pkgs.kitty} ${lib.getExe pkgs.bluetui}"
-    "special:sound, gapsout:400, gapsin:200, shadow:true, border:false, on-created-empty: ${lib.getExe pkgs.pavucontrol}"
-
-    # smart gaps (https://wiki.hyprland.org/Configuring/Workspace-Rules/#smart-gaps)
-    "w[tv1]s[false], gapsout:0, gapsin:0"
-    "f[1]s[false], gapsout:0, gapsin:0"
-  ];
-  windowrule = lib.mkIf (lib.versionAtLeast pkgs.hyprland.version "0.53.0") [
-    "border_size 0, match:float 0, match:workspace w[tv1]s[false]"
-    "rounding 0, match:float 0, match:workspace w[tv1]s[false]"
-    "border_size 0, match:float 0, match:workspace f[1]s[false]"
-    "rounding 0, match:float 0, match:workspace f[1]s[false]"
-    # /smart gaps
-  ];
-  windowrulev2 = lib.mkIf (lib.versionOlder pkgs.hyprland.version "0.53.0") [
-    "bordersize 0, floating:0, onworkspace:w[tv1]s[false]"
-    "rounding 0, floating:0, onworkspace:w[tv1]s[false]"
-    "bordersize 0, floating:0, onworkspace:f[1]s[false]"
-    "rounding 0, floating:0, onworkspace:f[1]s[false]"
-  ];
-
-  general = {
-    border_size = 2;
-    gaps_in = 3;
-    gaps_out = 6;
-  };
-
-  decoration = {
-    rounding = 0;
-    dim_inactive = false;
-    dim_strength = 0.1;
-    shadow.enabled = true;
-  };
-
-  # https://wiki.hypr.land/Configuring/Animations/
-  animations = {
-    enabled = true;
-    animation = [
-      "specialWorkspace, 1, 3, default, slidefadevert top"
+  on = event: body: {
+    _args = [
+      event
+      (lib.generators.mkLuaInline ''function(ctx) ${body} end'')
     ];
   };
 
-  misc.force_default_wallpaper = 0;
+  exec = cmd: extra:
+    ''hl.exec_cmd(${builtins.toJSON cmd}${if extra == "" then "" else ", { ${extra} }"})'';
 
-} // keybindings
+in
+{
+  on = [
+    (
+      on "hyprland.start" ''
+        ${exec "${pkgs.swaybg}/bin/swaybg --image ${wallpaper}" ""}
+        ${exec "${pkgs.waybar}/bin/waybar" ""}
+        ${exec "${pkgs.networkmanagerapplet}/bin/nm-applet --indicator" ""}
+        ${exec "${lib.getExe pkgs.firefox}" ''workspace = "2 silent"''}
+      ''
+    )
+    (
+      # this whole thing was the simple on-created-empty workspace rule arg in hyprlang config :(
+      on "workspace.created" ''
+
+        local workspace_programs = {
+          -- could also do '["1"] = { "some-program", {} }', doesnt have to be a special workspace
+          ["special:scratchpad"] = { "${lib.getExe pkgs.kitty}", {} },
+          ["special:top"] = { "${lib.getExe pkgs.kitty} -e ${lib.getExe pkgs.btop}", {} },
+          ["special:bluetooth"] = { "${lib.getExe pkgs.kitty} -e ${lib.getExe pkgs.bluetui}", {} },
+          ["special:sound"] = { "${lib.getExe pkgs.pavucontrol}", {} },
+        }
+
+        if not ctx.is_empty then return end
+
+        local program = workspace_programs[ctx.addressable_name]
+        if not program then return end
+
+        local cmd, rules = table.unpack(program)
+
+        local shallow_rules = {}
+        for k, v in pairs(rules) do shallow_rules[k] = v end
+        shallow_rules.workspace = ctx.addressable_name .. " silent"
+
+        hl.exec_cmd(cmd, shallow_rules)
+      ''
+    )
+  ];
+
+  config = {
+
+    animations.enabled = true;
+
+    debug = {
+      disable_logs = !cfg.debugMode;
+      enable_stdout_logs = false;
+    };
+
+    input = {
+      kb_layout = cfg.keyMap.layout;
+      kb_variant = lib.mkIf (cfg.keyMap.variant != null) cfg.keyMap.variant;
+      repeat_delay = 200;
+      repeat_rate = 60;
+      touchpad.scroll_factor = 2.0;
+    };
+
+    general = {
+      border_size = 2;
+      gaps_in = 3;
+      gaps_out = 6;
+    };
+
+    decoration = {
+      rounding = 0;
+      dim_inactive = false;
+      dim_strength = 0.1;
+      shadow.enabled = true;
+    };
+
+    # workaround for https://github.com/hyprwm/Hyprland/discussions/12788
+    # can also be set per monitor, see https://wiki.hypr.land/Configuring/Monitors/#extra-args
+    render.cm_sdr_eotf = "2";
+
+    misc.force_default_wallpaper = 0;
+
+  };
+
+  monitor = [{
+    # rule should exist as baseline even if no further monitor settings are defined
+    output = "";
+    mode = "preferred";
+    position = "auto";
+    scale = 1;
+  }];
+
+  workspace_rule = [
+    {
+      workspace = "special:scratchpad";
+      gaps_out = 120;
+      gaps_in = 5;
+      no_border = true;
+    }
+    {
+      workspace = "special:top";
+      gaps_out = 80;
+      gaps_in = 40;
+      no_border = true;
+    }
+    {
+      workspace = "special:bluetooth";
+      gaps_out = 300;
+      gaps_in = 150;
+      no_border = true;
+    }
+    {
+      workspace = "special:sound";
+      gaps_out = 400;
+      gaps_in = 200;
+      no_border = true;
+    }
+    # smartgaps
+    {
+      workspace = "w[tv1]s[false]";
+      gaps_out = 0;
+      gaps_in = 0;
+    }
+    {
+      workspace = "f[1]s[false]";
+      gaps_out = 0;
+      gaps_in = 0;
+    }
+    # /smartgaps
+  ];
+
+  window_rule = [
+    # smartgaps
+    {
+      match = {
+        float = 0;
+        workspace = "w[tv1]s[false]";
+      };
+      border_size = 0;
+      rounding = 0;
+    }
+    {
+      match = {
+        float = 0;
+        workspace = "f[1]s[false]";
+      };
+      border_size = 0;
+      rounding = 0;
+    }
+    # /smartgaps
+  ];
+
+  # https://wiki.hypr.land/Configuring/Animations/
+  animation = [{
+    leaf = "specialWorkspace";
+    enabled = true;
+    speed = 3;
+    bezier = "default";
+    style = "slidefadevert top";
+  }];
+
+}
