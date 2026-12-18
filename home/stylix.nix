@@ -58,13 +58,13 @@ in
 
       };
 
-      cursor = lib.mkIf pkgs.stdenv.isLinux {
+      cursor = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
         package = pkgs.capitaine-cursors-themed;
         name = "Capitaine Cursors (Gruvbox)";
         size = 32;
       };
 
-      icons = lib.mkIf pkgs.stdenv.isLinux {
+      icons = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
         enable = true;
         package = pkgs.gruvbox-plus-icons;
         light = "Gruvbox-Plus-Light";

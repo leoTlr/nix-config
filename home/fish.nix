@@ -35,7 +35,7 @@ in
         tldr = "tldr --platform linux";
         tldrm = "tldr --platform macos";
         diff = lib.getExe pkgs.delta;
-      } // lib.optionalAttrs pkgs.stdenv.isLinux linuxSettings.shellAliases;
+      } // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux linuxSettings.shellAliases;
 
       shellInit = ''
         function digs; dig +short $argv[1] | uniq | head -n1; end
@@ -65,7 +65,7 @@ in
       jq
       tlrc # tldr client
       delta # diff replacement
-    ] ++ lib.optionals pkgs.stdenv.isLinux linuxSettings.packages;
+    ] ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux linuxSettings.packages;
 
     services.tldr-update = {
       enable = true;
