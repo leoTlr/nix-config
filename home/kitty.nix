@@ -29,14 +29,14 @@ in
       tab_bar_style powerline
 
       scrollback_lines 10000
-    '' + lib.optionalString pkgs.stdenv.isDarwin ''
+    '' + lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
 
       macos_option_as_alt left # right option for @~|, left option for helix Alt- combinations
       macos_hide_from_tasks yes
       macos_quit_when_last_window_closed yes
     '';
 
-    keybindings = lib.mkIf pkgs.stdenv.isDarwin {
+    keybindings = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
       # toggle window focus
       "super+left" = "next_window";
       "super+right" = "previous_window";
