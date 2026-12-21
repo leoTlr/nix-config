@@ -6,6 +6,7 @@ in
   options.homelib.stylix = with lib; {
     enable = mkEnableOption "stylix";
     theme = mkOption { type = types.str; };
+    polarity = mkOption { type = types.str; default = "dark"; };
     fontSize = mkOption { type = types.ints.positive; default = 10; description = "in pt"; };
   };
 
@@ -25,6 +26,8 @@ in
         waybar.enable = false; # have own css
         helix.enable = false; # built-in gruvbox variant looks much better
       };
+
+      inherit (cfg) polarity;
 
       fonts = {
 
