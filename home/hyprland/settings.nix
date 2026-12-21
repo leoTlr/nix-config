@@ -34,7 +34,6 @@ in
     (
       on "hyprland.start" ''
         ${exec "${pkgs.swaybg}/bin/swaybg --image ${wallpaper}" ""}
-        ${exec "${pkgs.waybar}/bin/waybar" ""}
         ${exec "${pkgs.networkmanagerapplet}/bin/nm-applet --indicator" ""}
         ${exec "${lib.getExe pkgs.firefox}" ''workspace = "2 silent"''}
       ''

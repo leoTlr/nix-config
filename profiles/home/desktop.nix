@@ -38,8 +38,11 @@ in
       helix.clipboardPkg = lib.mkDefault pkgs.wl-clipboard;
       satty.enable = true;
 
-      waybar.enable = lib.mkDefault true;
       dunst.enable = lib.mkDefault true;
+      waybar = {
+        enable = lib.mkDefault true;
+        target = "hyprland-session.target";
+      };
 
       gammastep = {
         enable = lib.mkDefault true;
