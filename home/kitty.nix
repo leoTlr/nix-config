@@ -12,6 +12,12 @@ in
     # https://sw.kovidgoyal.net/kitty/shell-integration/
     shellIntegration.mode = "no_cursor";
 
+    # tiling wm means size managed by wm not kitty
+    settings.remember_window_size =
+      lib.mkIf config.profiles.desktop.enable
+      false
+    ;
+
     extraConfig = ''
       enable_audio_bell no
       allow_remote_control no
