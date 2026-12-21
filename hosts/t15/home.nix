@@ -1,4 +1,4 @@
-{ nixpkgs-unstable, ... }:
+{ ... }:
 
 {
 
@@ -44,7 +44,5 @@
     stylix.fontSize = 14;
     certtools.enable = true;
   };
-
-  programs.atuin.package = nixpkgs-unstable.atuin;
 
 }
