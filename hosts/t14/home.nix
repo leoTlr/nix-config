@@ -1,4 +1,4 @@
-{ pkgs, config, userConfig, ... }:
+{ ... }:
 
 {
 
@@ -10,9 +10,21 @@
     desktop = {
       enable = true;
       monitors = [
-        "eDP-1,1920x1080@60,0x0,1"
-        "DP-1,1920x1080@60,1920x0,1"
-        "DP-2,1920x1080@60,3840x0,1"
+        {
+          output = "eDP-1";
+          mode = "1920x1080@60";
+          position = "0x0";
+        }
+        {
+          output = "DP-1";
+          mode = "1920x1080@60";
+          position = "1920x0";
+        }
+        {
+          output = "DP-2";
+          mode = "1920x1080@60";
+          position = "3840x0";
+        }
       ];
     };
     secrets = {

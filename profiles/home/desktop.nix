@@ -1,18 +1,22 @@
 { config, lib, pkgs, userConfig, ... }:
 let
   cfg = config.profiles.desktop;
+
+  monitorType = with lib; types.submodule {
+    options = {
+      output = mkOption { type = types.str; };
+      mode = mkOption { type = types.str; default = "1920x1080@60"; };
+      position = mkOption { type = types.str; default = "0x0"; };
+      scale = mkOption { type = types.float; default = 1.0; };
+    };
+  };
 in
 {
   options.profiles.desktop = with lib; {
     enable = mkEnableOption "Custom desktop environment based on Hyprland";
     monitors = mkOption {
-      type = types.listOf types.str;
+      type = types.listOf monitorType;
       default = [];
-      example = ''[
-        "eDP-1,1920x1080@60,0x0,1"
-        "DP-1,1920x1080@60,1920x0,1"
-        "DP-2,1920x1080@60,3840x0,1"
-      ]'';
     };
   };
 

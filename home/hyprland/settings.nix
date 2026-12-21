@@ -17,6 +17,17 @@ let
   exec = cmd: extra:
     ''hl.exec_cmd(${builtins.toJSON cmd}${if extra == "" then "" else ", { ${extra} }"})'';
 
+  mkMonitor = definition: {
+    inherit (definition) output mode position scale;
+    vrr = 1;
+  };
+
+  defaultMonitorConfig = {
+    output = "";
+    mode = "preferred";
+    position = "auto";
+    scale = 1;
+  };
 in
 {
   on = [
@@ -94,13 +105,10 @@ in
 
   };
 
-  monitor = [{
-    # rule should exist as baseline even if no further monitor settings are defined
-    output = "";
-    mode = "preferred";
-    position = "auto";
-    scale = 1;
-  }];
+  monitor =
+    if cfg.monitors == []
+    then defaultMonitorConfig
+    else map mkMonitor cfg.monitors;
 
   workspace_rule = [
     {

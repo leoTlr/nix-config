@@ -35,6 +35,16 @@ let
       less "$LOGDIR/$file/hyprland.log"
     '';
   };
+
+  monitorType = with lib; types.submodule {
+    options = {
+      output = mkOption { type = types.str; };
+      mode = mkOption { type = types.str; default = "1920x1080@60"; };
+      position = mkOption { type = types.str; default = "0x0"; };
+      scale = mkOption { type = types.float; default = 1.0; };
+    };
+  };
+
 in
 {
 
@@ -62,13 +72,8 @@ in
     };
 
     monitors = mkOption {
-      type = types.listOf types.str;
+      type = types.listOf monitorType;
       default = [];
-      example = ''[
-        "eDP-1,1920x1080@60,0x0,1"
-        "DP-1,1920x1080@60,1920x0,1"
-        "DP-2,1920x1080@60,3840x0,1"
-      ]'';
     };
 
     debugMode = mkEnableOption "hyprland debug mode";

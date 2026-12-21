@@ -9,7 +9,11 @@
     };
     desktop = {
       enable = true;
-      monitors = [ "DP-1,3440x1440@164.9,0x0,1" ];
+      monitors = [{
+        output = "DP-1";
+        mode = "3440x1440@164.9";
+        position = "0x0";
+      }];
     };
   };
 
