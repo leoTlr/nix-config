@@ -8,34 +8,6 @@ let
 
   mkColor = base: "rgb(${config.lib.stylix.colors."base0${toString base}"})";
 
-  handleMonitorConnect = pkgs.writeShellApplication {
-    name = "handle_monitor_connect";
-    text = ''
-      hyprland_socket="''${XDG_RUNTIME_DIR}/hypr/''${HYPRLAND_INSTANCE_SIGNATURE}/.socket2.sock"
-      handle_message() {
-        case $1 in monitoradded*)
-          echo "handling: $1"
-          hyprctl dispatch moveworkspacetomonitor "1 0"
-          hyprctl dispatch moveworkspacetomonitor "2 1"
-        esac
-      }
-      echo "listening to hyprland socket at $hyprland_socket ..."
-      ${lib.getExe pkgs.socat} -u -d --statistics "UNIX-CONNECT:$hyprland_socket" - \
-        | while read -r line; do handle_message "$line"; done
-    '';
-  };
-
-  hyprLogs = pkgs.writeShellApplication {
-    name = "hyprlogs";
-    runtimeInputs = with pkgs; [ eza fzf less ];
-    text = ''
-      LOGDIR="$XDG_RUNTIME_DIR/hypr/"
-      choice=$(eza -la --modified "$LOGDIR" | cut -d ' ' -f 4,5,6,7 | fzf --height="12%")
-      file=$(echo "$choice" | cut -d ' ' -f 4)
-      less "$LOGDIR/$file/hyprland.log"
-    '';
-  };
-
   monitorType = with lib; types.submodule {
     options = {
       output = mkOption { type = types.str; };
@@ -45,6 +17,7 @@ let
     };
   };
 
+  hyprlandScripts = import ./scripts.nix { inherit pkgs lib config; };
 in
 {
 
@@ -89,14 +62,14 @@ in
       }
     ];
 
-    home.packages = lib.optionals cfg.debugMode [ hyprLogs ];
+    home.packages = [ hyprlandScripts ];
 
     systemd.user.services.hyprWorkspacePinner = {
       Unit = {
         Description = "pinning hyprland workspaces to monitors";
         ConditionEnvironment = [ "XDG_RUNTIME_DIR" "HYPRLAND_INSTANCE_SIGNATURE" ];
       };
-      Service.ExecStart = lib.getExe handleMonitorConnect;
+      Service.ExecStart = "${hyprlandScripts}/bin/handle_monitor_connect";
       Install.WantedBy = [ "hyprland-session.target" ];
     };
 
@@ -109,7 +82,7 @@ in
       configType = "lua";
       settings = hyprlandSettings;
       extraLuaFiles."keybindings.lua" = {
-        content = import ./keybindings.nix { inherit config lib pkgs; };
+        content = import ./keybindings.nix { inherit config lib pkgs hyprlandScripts; };
         autoLoad = true;
       };
 

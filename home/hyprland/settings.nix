@@ -167,6 +167,12 @@ in
       rounding = 0;
     }
     # /smartgaps
+    {
+      match.class = "dev-layout-picker";
+      float = true;
+      center = true;
+      size = "monitor_w*0.7 monitor_h*0.7";
+    }
   ];
 
   # https://wiki.hypr.land/Configuring/Animations/
