@@ -8,8 +8,8 @@ let
       handle_message() {
         case $1 in monitoradded*)
           echo "handling: $1"
-          hyprctl dispatch moveworkspacetomonitor "1 0"
-          hyprctl dispatch moveworkspacetomonitor "2 1"
+          hyprctl dispatch "hl.dsp.workspace.move({ workspace = '1', monitor = '0' })"
+          hyprctl dispatch "hl.dsp.workspace.move({ workspace = '2', monitor = '1' })"
         esac
       }
       echo "listening to hyprland socket at $hyprland_socket ..."
