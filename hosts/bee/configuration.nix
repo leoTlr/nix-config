@@ -9,7 +9,6 @@
   boot.initrd = {
     compressor = "zstd";
     compressorArgs = ["-19" "-T0"];
-    systemd.enable = true;
   };
 
   systemd.network.networks."10-lan" = {
