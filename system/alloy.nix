@@ -19,7 +19,15 @@ in
         "--server.http.ui-path-prefix=/alloy" # for app proxy
       ];
       configPath = "/etc/alloy";
+
+      # needs sops secrets that dont exist at build time
+      checkConfig = false;
     };
+
+    # cant check at build time -> check at start
+    systemd.services.alloy.serviceConfig.ExecStartPre = lib.mkBefore [
+      "${lib.getExe config.services.alloy.package} validate /etc/alloy"
+    ];
 
     # need static user to set ownership of secret config
     systemd.services.alloy.serviceConfig.DynamicUser = lib.mkForce false;
@@ -39,8 +47,11 @@ in
     environment.etc."alloy/grafanacloud_export.alloy".source =
       config.sops.templates."grafanacloud_export.alloy".path;
 
-    systemd.services.alloy.unitConfig.AssertPathExists
-      = config.sops.templates."grafanacloud_export.alloy".path;
+    systemd.services.alloy.unitConfig.AssertPathExists = [
+      config.sops.templates."grafanacloud_export.alloy".path
+      "/run/secrets/alloy/apikey"
+      "/run/secrets/alloy/user"
+    ];
 
     sops.templates."grafanacloud_export.alloy" = {
       restartUnits = [ "alloy.service" ];
